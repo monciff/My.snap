@@ -3,20 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>monciiiiiif | البث المباشر وجدول المباريات</title>
-    <!-- خط Cairo من Google Fonts -->
+    <title>monciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiif | beIN SPORTS 1</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- مكتبة HLS.js لتشغيل روابط البث المباشر M3U8 -->
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.4.12"></script>
-    <!-- مكتبة mpegts.js لتشغيل بثوث MPEG-TS (.ts) مباشرة في المتصفح -->
-    <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-    <!-- مكتبة Lucide Icons للأيقونات العصرية -->
     <script src="https://unpkg.com/lucide@latest"></script>
-
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -26,13 +19,11 @@
                         sans: ['Cairo', 'sans-serif'],
                     },
                     colors: {
-                        bgMain: '#0B0E14',
-                        bgCard: '#151B26',
-                        bgCardHover: '#1C2433',
+                        bgMain: '#090B10',
+                        bgCard: '#121620',
                         accentGreen: '#10B981',
-                        accentGreenHover: '#059669',
                         liveRed: '#EF4444',
-                        borderDark: '#232C3D'
+                        borderDark: '#1E2536'
                     }
                 }
             }
@@ -40,1611 +31,362 @@
     </script>
     <style>
         body {
-            background-color: #0B0E14;
-            color: #F3F4F6;
+            background-color: #090B10;
+            color: #F9FAFB;
             font-family: 'Cairo', sans-serif;
             overflow-x: hidden;
+            user-select: none;
         }
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0B0E14;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #232C3D;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #10B981;
-        }
-        @keyframes pulse-red {
+        @keyframes pulse-live {
             0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(1.2); }
+            50% { opacity: 0.45; transform: scale(1.2); }
         }
         .live-dot {
-            animation: pulse-red 1.5s infinite ease-in-out;
+            animation: pulse-live 1.4s infinite ease-in-out;
         }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .cinema-mode-container {
-            max-width: 100% !important;
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-        }
-        .cinema-mode-player {
-            height: 75vh !important;
-            border-radius: 0 !important;
-        }
-        /* تحسين وضوح المباريات وتفاصيل الملعب واللاعبين بأداء خفيف متزامن مع الصوت */
-        .video-sports-clarity {
-            filter: contrast(1.08) saturate(1.12);
+        /* محرك تحسين 4K AI للبث المباشر */
+        .bein-4k-ai-stage {
+            filter: contrast(1.26) saturate(1.25) brightness(1.05);
             transform: translateZ(0);
             will-change: transform;
             backface-visibility: hidden;
-            transition: filter 0.2s ease;
         }
-        /* زيادة الوضوح تلقائياً عند تكبير الفيديو أو ملء الشاشة أو وضع السينما دون إثقال المعالج */
-        .video-sports-clarity.video-zoom-boost,
-        #videoContainer:fullscreen .video-sports-clarity,
-        #videoContainer:-webkit-full-screen .video-sports-clarity,
-        #videoContainer.cinema-zoom-active .video-sports-clarity {
-            filter: contrast(1.14) saturate(1.16) brightness(1.03);
+        .ai-stage-1080 {
+            filter: contrast(1.08) saturate(1.08) brightness(1.02);
+        }
+        .ai-stage-2060 {
+            filter: contrast(1.16) saturate(1.15) brightness(1.03);
+        }
+        .ai-stage-4K {
+            filter: contrast(1.24) saturate(1.22) brightness(1.04);
+        }
+        .ai-stage-8K {
+            filter: contrast(1.32) saturate(1.28) brightness(1.06);
+        }
+        .ai-4k-badge {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(59, 130, 246, 0.22));
+            border: 1px solid rgba(16, 185, 129, 0.45);
+        }
+        #beinPlayer {
+            contain: layout style paint;
+        }
+        /* محسن مضاد للاق */
+        .anti-lag-mode {
+            image-rendering: auto;
+            transform: translate3d(0, 0, 0);
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-accentGreen selection:text-white">
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6">
 
-    <!-- رسالة تنبيه عائمة -->
-    <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- الشريط العلوي -->
-    <header class="sticky top-0 z-40 bg-[#0B0E14]/90 backdrop-blur-md border-b border-borderDark">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-accentGreen/20 border border-accentGreen/40 flex items-center justify-center text-accentGreen">
-                    <i data-lucide="tv" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-1.5">
-                        <span>monciiiiiif</span>
-                        <span class="text-[10px] bg-liveRed/20 text-liveRed border border-liveRed/30 px-2 py-0.5 rounded-full font-bold">LIVE</span>
-                    </h1>
-                    <p class="text-[11px] text-gray-400 hidden sm:block">البث المباشر لأقوى البطولات العالمية</p>
+    <!-- واجهة مشاهدة نقية لقناة beIN SPORTS 1 فقط -->
+    <main class="w-full max-w-5xl space-y-4">
+                    <p class="text-[11px] text-gray-400">monciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiif • AI Clarity • قناة بث مباشر</p>
                 </div>
             </div>
 
-            <!-- شريط البحث السريع -->
-            <div class="hidden md:flex items-center flex-1 max-w-md mx-4">
-                <div class="relative w-full">
-                    <input type="text" id="searchInput" placeholder="ابحث عن فريق، بطولة، أو معلق..." 
-                        class="w-full bg-bgCard border border-borderDark text-sm text-white rounded-xl py-2 pr-10 pl-4 focus:outline-none focus:border-accentGreen transition-colors">
-                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3.5 top-2.5"></i>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <div id="qualitySelector" class="flex items-center gap-1 bg-bgMain border border-borderDark rounded-xl p-1">
+                    <button id="qBtn-1080" onclick="setQualityTier('1080')" class="q-btn px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold text-gray-300 hover:text-white transition-all cursor-pointer">
+                        1080
+                    </button>
+                    <button id="qBtn-2060" onclick="setQualityTier('2060')" class="q-btn px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold text-gray-300 hover:text-white transition-all cursor-pointer">
+                        2060
+                    </button>
+                    <button id="qBtn-4K" onclick="setQualityTier('4K')" class="q-btn px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold text-gray-300 hover:text-white transition-all cursor-pointer">
+                        4K
+                    </button>
+                    <button id="qBtn-8K" onclick="setQualityTier('8K')" class="q-btn px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 transition-all cursor-pointer">
+                        8K
+                    </button>
                 </div>
-            </div>
-
-            <!-- أزرار الإجراءات -->
-            <div class="flex items-center gap-2.5">
-                <button onclick="openRootCauseModal()" class="hidden sm:flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer">
-                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                    <span>لماذا تتوقف الروابط؟</span>
-                </button>
-                <button onclick="openAddModal()" class="flex items-center gap-2 bg-accentGreen hover:bg-accentGreenHover text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition-all shadow-lg shadow-accentGreen/20 cursor-pointer">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    <span>إضافة رابط بث / قناة</span>
+                <button onclick="toggleFullscreen()" title="ملء الشاشة" class="bg-bgMain hover:bg-white/10 border border-borderDark text-white p-2.5 rounded-xl transition-colors cursor-pointer">
+                    <i data-lucide="maximize" class="w-4 h-4"></i>
                 </button>
             </div>
         </div>
-    </header>
 
-    <!-- المحتوى الرئيسي -->
-    <main id="mainWrapper" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 transition-all duration-300">
+        <!-- شاشة المشاهدة -->
+        <div id="stageContainer" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-borderDark shadow-2xl">
+            <video id="beinPlayer" controls autoplay playsinline controlsList="nodownload noplaybackrate" disableRemotePlayback class="w-full h-full object-contain bg-black ai-stage-8K anti-lag-mode"></video>
 
-        <!-- قسم مشغل الفيديو الرئيسي + الإحصائيات الجانبية -->
-        <section id="playerSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- عمود المشغل (8 أعمدة) -->
-            <div id="playerColumn" class="lg:col-span-8 space-y-4">
-                
-                <!-- بطاقة رأس المشغل ومعلومات المباراة الحالية -->
-                <div class="bg-bgCard border border-borderDark rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <span id="playerLiveBadge" class="inline-flex items-center gap-1.5 bg-liveRed/15 text-liveRed border border-liveRed/30 px-3 py-1 rounded-full text-xs font-bold">
-                            <span class="w-2 h-2 rounded-full bg-liveRed live-dot"></span>
-                            مباشر الآن
-                        </span>
-                        <div>
-                            <h2 id="currentMatchTitle" class="text-base sm:text-lg font-bold text-white">اختر مباراة أو قناة بث</h2>
-                            <p id="currentMatchMeta" class="text-xs text-gray-400 flex items-center gap-2 mt-0.5">
-                                <span>مشغل بث متكامل مع فحص تلقائي لروابط M3U8 و TS و Embed</span>
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                        <div class="flex items-center gap-1.5 bg-bgMain px-3 py-1.5 rounded-xl border border-borderDark text-xs text-gray-300">
-                            <i data-lucide="eye" class="w-3.5 h-3.5 text-accentGreen"></i>
-                            <span id="viewerCount">12,480</span>
-                        </div>
-                        <button onclick="forceLiveSync(true)" title="تثبيت البث المباشر بسرعة طبيعية 1.0x" class="flex items-center gap-1.5 bg-accentGreen/15 hover:bg-accentGreen/25 border border-accentGreen/40 text-accentGreen px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer">
-                            <i data-lucide="radio" class="w-3.5 h-3.5"></i>
-                            <span>بث حي مستقر</span>
-                        </button>
-                        <button onclick="toggleFullscreenVideo()" title="تكبير ملء الشاشة" class="p-2 bg-bgMain hover:bg-bgCardHover border border-borderDark rounded-xl text-gray-300 hover:text-white transition-colors cursor-pointer">
-                            <i data-lucide="maximize" class="w-4 h-4"></i>
-                        </button>
-                        <button onclick="toggleCinemaMode()" title="وضع السينما" class="p-2 bg-bgMain hover:bg-bgCardHover border border-borderDark rounded-xl text-gray-300 hover:text-white transition-colors cursor-pointer">
-                            <i id="cinemaIcon" data-lucide="maximize-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- شاشة الفيديو -->
-                <div id="videoContainer" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-borderDark shadow-2xl group">
-                    <video id="hlsVideoPlayer" controls class="w-full h-full object-contain bg-black video-sports-clarity" controlsList="nodownload noplaybackrate" disableRemotePlayback playsinline></video>
-                    <iframe id="iframeVideoPlayer" class="w-full h-full hidden border-0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
-
-                    <!-- شاشة التشخيص والفشل الذكي (Smart Fallback Overlay) -->
-                    <div id="playerDiagnosticBox" class="absolute inset-0 bg-[#0B0E14]/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center hidden z-20 space-y-4">
-                        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-                        </div>
-                        <div class="max-w-lg space-y-1.5">
-                            <h3 id="diagnosticTitle" class="text-base font-extrabold text-white">تعذر تشغيل الرابط المباشر داخل المتصفح</h3>
-                            <p id="diagnosticReason" class="text-xs text-gray-400 leading-relaxed">
-                                روابط `.ts` أو `http://` المباشرة غالباً ما يمنعها المتصفح بسبب سياسة **Mixed Content** أو **CORS** أو لكونها مقطع بث خام (Segment) أو منتهية الصلاحية.
-                            </p>
-                            <div id="normalizedUrlPreview" class="text-[11px] font-mono bg-bgMain border border-borderDark text-emerald-300 px-3 py-1.5 rounded-lg break-all hidden" dir="ltr"></div>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                            <button onclick="tryHttpsVariant()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5">
-                                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                                <span>تجربة تحويل إلى HTTPS</span>
-                            </button>
-                            <button onclick="retryCurrentStreamAsEmbed()" class="bg-accentGreen hover:bg-accentGreenHover text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5">
-                                <i data-lucide="layers" class="w-4 h-4"></i>
-                                <span>تشغيل كـ Embed</span>
-                            </button>
-                            <button onclick="openInNewTab()" class="bg-bgCard hover:bg-bgCardHover border border-borderDark text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5">
-                                <i data-lucide="external-link" class="w-4 h-4 text-accentGreen"></i>
-                                <span>فتح الرابط الأصلي</span>
-                            </button>
-                            <button onclick="copyStreamUrl()" class="bg-bgCard hover:bg-bgCardHover border border-borderDark text-gray-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5">
-                                <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
-                                <span>نسخ لـ VLC</span>
-                            </button>
-                            <button onclick="switchToWorkingDemo()" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5">
-                                <i data-lucide="zap" class="w-4 h-4"></i>
-                                <span>بث تجريبي شغال</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- شاشة تحميل وتشغيل هادئ -->
-                    <div id="playerOverlay" class="absolute inset-0 bg-bgMain/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center hidden z-10">
-                        <div class="w-12 h-12 border-4 border-accentGreen border-t-transparent rounded-full animate-spin mb-3"></div>
-                        <p id="overlayText" class="text-sm font-bold text-white">جاري تجهيز مخزن الأمان وتشغيل البث...</p>
-                        <p class="text-xs text-gray-400 mt-1">عرض متواصل لكل لقطة بدون قفز أو تقطيع</p>
-                    </div>
-
-                    <!-- شعار مائي بسيط -->
-                    <div class="absolute top-4 left-4 pointer-events-none flex items-center gap-2 z-10">
-                        <div class="bg-black/65 backdrop-blur-md px-3 py-1 rounded-lg border border-white/10 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-accentGreen"></span>
-                            <span class="text-xs font-extrabold tracking-wider text-white">MONCIIIIIFF LIVE</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- قنوات مفتوحة ومصادر مضمونة تعمل فوراً -->
-                <div class="bg-gradient-to-l from-emerald-950/50 via-bgCard to-bgCard border border-accentGreen/30 rounded-2xl p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="bg-accentGreen text-bgMain text-[11px] font-black px-2.5 py-0.5 rounded-md tracking-wider">VERIFIED STREAMS</span>
-                            <span class="text-xs sm:text-sm font-bold text-white">قنوات ومصادر بث مفتوحة ومضمونة التشغيل في المتصفح</span>
-                        </div>
-                        <span class="text-[11px] text-accentGreen font-bold">مفحوصة بدون CORS</span>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <button onclick="playBeinChannel('beIN SPORTS 1', 'bein1')" class="bg-bgMain hover:bg-accentGreen/15 border border-accentGreen/40 hover:border-accentGreen rounded-xl p-2.5 text-right transition-all cursor-pointer group">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-extrabold text-white group-hover:text-accentGreen">beIN SPORTS 1</span>
-                                <span class="w-2 h-2 rounded-full bg-liveRed live-dot"></span>
-                            </div>
-                            <p class="text-[10px] text-accentGreen font-bold mt-0.5">القناة الأولى • تشغيل مباشر</p>
-                        </button>
-                        <button onclick="playBeinChannel('سيرفر مباشر 2 (HD)', 'hd')" class="bg-bgMain hover:bg-accentGreen/15 border border-accentGreen/30 hover:border-accentGreen rounded-xl p-2.5 text-right transition-all cursor-pointer group">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-extrabold text-white group-hover:text-accentGreen">سيرفر مباشر 2</span>
-                                <span class="text-[10px] text-amber-400 font-bold">HD</span>
-                            </div>
-                            <p class="text-[10px] text-gray-400 mt-0.5">Akamai HLS • مستقر</p>
-                        </button>
-                        <button onclick="playBeinChannel('سيرفر MP4 سريع', 'backup')" class="bg-bgMain hover:bg-accentGreen/15 border border-accentGreen/30 hover:border-accentGreen rounded-xl p-2.5 text-right transition-all cursor-pointer group">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-extrabold text-white group-hover:text-accentGreen">سيرفر MP4 سريع</span>
-                                <span class="text-[10px] text-accentGreen font-bold">FAST</span>
-                            </div>
-                            <p class="text-[10px] text-gray-400 mt-0.5">بدون تقطيع على أي شبكة</p>
-                        </button>
-                        <button onclick="openAddModal()" class="bg-accentGreen/15 hover:bg-accentGreen/25 border border-dashed border-accentGreen/60 rounded-xl p-2.5 text-right transition-all cursor-pointer flex flex-col justify-center">
-                            <span class="text-xs font-bold text-accentGreen flex items-center gap-1">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                إضافة رابطك الخاص
-                            </span>
-                            <p class="text-[10px] text-gray-300 mt-0.5">TS / M3U8 / MP4 / YouTube</p>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- شريط السيرفرات والإدخال السريع -->
-                <div class="bg-bgCard border border-borderDark rounded-2xl p-4 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-2 text-sm font-bold text-white">
-                            <i data-lucide="server" class="w-4 h-4 text-accentGreen"></i>
-                            <span>سيرفرات البث والجودة:</span>
-                        </div>
-                        <div id="serversList" class="flex flex-wrap items-center gap-2"></div>
-                    </div>
-
-                    <div class="pt-3 border-t border-borderDark">
-                        <label class="block text-xs text-gray-400 mb-2">تشغيل رابط بث خارجي مباشر (يدعم TS, M3U8, MP4, YouTube, وروابط Embed):</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="quickStreamUrl" placeholder="الصق رابط البث هنا... مثال: https://example.com/live/stream.m3u8" dir="ltr"
-                                class="flex-1 bg-bgMain border border-borderDark rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-accentGreen">
-                            <button onclick="playQuickUrl()" class="bg-accentGreen hover:bg-accentGreenHover text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer">
-                                <i data-lucide="play" class="w-4 h-4"></i>
-                                <span>تشغيل فوري</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
+            <div id="loadingBox" class="absolute inset-0 bg-[#090B10]/85 flex flex-col items-center justify-center text-center p-4 z-10">
+                <div class="w-10 h-10 border-4 border-accentGreen border-t-transparent rounded-full animate-spin mb-2.5"></div>
+                <p id="statusText" class="text-xs sm:text-sm font-bold text-white">جاري تشغيل beIN SPORTS 1...</p>
             </div>
-
-            <!-- عمود الإحصائيات والدردشة التفاعلية (4 أعمدة) -->
-            <div id="statsColumn" class="lg:col-span-4 bg-bgCard border border-borderDark rounded-2xl flex flex-col overflow-hidden h-[560px] lg:h-auto">
-                <div class="grid grid-cols-3 border-b border-borderDark bg-bgMain/50">
-                    <button onclick="switchSideTab('stats')" id="tabBtn-stats" class="side-tab-btn py-3.5 text-xs font-bold text-accentGreen border-b-2 border-accentGreen flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
-                        <span>الإحصائيات</span>
-                    </button>
-                    <button onclick="switchSideTab('lineup')" id="tabBtn-lineup" class="side-tab-btn py-3.5 text-xs font-bold text-gray-400 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="users" class="w-4 h-4"></i>
-                        <span>التشكيلة</span>
-                    </button>
-                    <button onclick="switchSideTab('chat')" id="tabBtn-chat" class="side-tab-btn py-3.5 text-xs font-bold text-gray-400 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="message-square" class="w-4 h-4"></i>
-                        <span>دردشة الجمهور</span>
-                    </button>
-                </div>
-
-                <div id="sideContent-stats" class="p-5 flex-1 overflow-y-auto space-y-5">
-                    <div class="flex items-center justify-between text-xs font-bold text-gray-300 bg-bgMain p-3 rounded-xl border border-borderDark">
-                        <span id="statTeamHome" class="text-white">الفريق الأول</span>
-                        <span class="text-accentGreen">أحداث وإحصائيات اللقاء</span>
-                        <span id="statTeamAway" class="text-white">الفريق الثاني</span>
-                    </div>
-                    <div id="matchStatsBars" class="space-y-4"></div>
-                    <div class="pt-3 border-t border-borderDark space-y-2.5">
-                        <h4 class="text-xs font-bold text-gray-400">أبرز أحداث المباراة:</h4>
-                        <div id="matchEventsList" class="space-y-2 text-xs"></div>
-                    </div>
-                </div>
-
-                <div id="sideContent-lineup" class="p-5 flex-1 overflow-y-auto hidden space-y-4">
-                    <div class="bg-gradient-to-b from-emerald-900/40 to-emerald-950/40 border border-accentGreen/30 rounded-xl p-4 space-y-4">
-                        <div class="flex justify-between items-center text-xs font-bold border-b border-white/10 pb-2">
-                            <span id="lineupHomeName" class="text-white">التشكيلة الأساسية</span>
-                            <span class="text-accentGreen">معلومات اللقاء</span>
-                        </div>
-                        <div id="lineupPlayersList" class="grid grid-cols-1 gap-2 text-xs"></div>
-                    </div>
-                </div>
-
-                <div id="sideContent-chat" class="flex-1 flex flex-col hidden overflow-hidden">
-                    <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs">
-                        <div class="bg-bgMain/80 p-2.5 rounded-xl border border-borderDark">
-                            <span class="font-bold text-accentGreen">أحمد الرياضي:</span>
-                            <span class="text-gray-300">أهلاً بكم في منصة monciiiiiif! شاركونا توقعاتكم للنتيجة ⚽</span>
-                        </div>
-                    </div>
-                    <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-borderDark bg-bgMain flex gap-2">
-                        <input type="text" id="chatInput" placeholder="اكتب تعليقك للمشجعين..." required
-                            class="flex-1 bg-bgCard border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-accentGreen">
-                        <button type="submit" class="bg-accentGreen hover:bg-accentGreenHover text-white p-2 rounded-xl transition-colors cursor-pointer">
-                            <i data-lucide="send" class="w-4 h-4"></i>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-        <!-- قسم جدول المباريات الحقيقي -->
-        <section class="space-y-5">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
-                        <i data-lucide="calendar-days" class="w-6 h-6 text-accentGreen"></i>
-                        <span>جدول المباريات الحقيقي</span>
-                        <span id="todayDateBadge" class="text-xs font-semibold bg-bgCard border border-borderDark text-gray-300 px-3 py-1 rounded-full mr-2"></span>
-                    </h2>
-                    <p class="text-xs text-gray-400 mt-1 flex items-center gap-2">
-                        <span>جميع المواعيد بتوقيت الجزائر المحلي (UTC+1) • يتم تحديث النتائج تلقائياً</span>
-                        <button onclick="fetchRealMatches(selectedDateOffset, true)" class="text-accentGreen hover:underline inline-flex items-center gap-1 font-bold cursor-pointer">
-                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> تحديث الآن
-                        </button>
-                    </p>
-                </div>
-
-                <div class="flex items-center gap-1.5 bg-bgCard p-1.5 rounded-xl border border-borderDark self-start">
-                    <button onclick="setStatusFilter('all')" data-status="all" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-accentGreen text-white transition-all cursor-pointer">الكل</button>
-                    <button onclick="setStatusFilter('live')" data-status="live" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer">
-                        <span class="w-2 h-2 rounded-full bg-liveRed live-dot"></span>
-                        مباشر الآن
-                    </button>
-                    <button onclick="setStatusFilter('upcoming')" data-status="upcoming" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition-all cursor-pointer">لم تبدأ</button>
-                    <button onclick="setStatusFilter('finished')" data-status="finished" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition-all cursor-pointer">انتهت</button>
-                </div>
-            </div>
-
-            <div id="dateSelectorBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
-                <button onclick="setLeagueFilter('all')" data-league="all" class="league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-bgMain transition-all cursor-pointer shadow-md">🏆 جميع البطولات</button>
-                <button onclick="setLeagueFilter('laliga')" data-league="laliga" class="league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-bgCard border border-borderDark text-gray-300 hover:border-accentGreen transition-all cursor-pointer">🇪🇸 الدوري الإسباني (LaLiga)</button>
-                <button onclick="setLeagueFilter('ucl')" data-league="ucl" class="league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-bgCard border border-borderDark text-gray-300 hover:border-accentGreen transition-all cursor-pointer">⭐ دوري أبطال أوروبا</button>
-                <button onclick="setLeagueFilter('epl')" data-league="epl" class="league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-bgCard border border-borderDark text-gray-300 hover:border-accentGreen transition-all cursor-pointer">🦁 الدوري الإنجليزي</button>
-                <button onclick="setLeagueFilter('seriea')" data-league="seriea" class="league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-bgCard border border-borderDark text-gray-300 hover:border-accentGreen transition-all cursor-pointer">🇮🇹 الدوري الإيطالي</button>
-                <button onclick="setLeagueFilter('ligue1')" data-league="ligue1" class="league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-bgCard border border-borderDark text-gray-300 hover:border-accentGreen transition-all cursor-pointer">🇫🇷 الدوري الفرنسي</button>
-                <button onclick="setLeagueFilter('roshn')" data-league="roshn" class="league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-bgCard border border-borderDark text-gray-300 hover:border-accentGreen transition-all cursor-pointer">🇸🇦 دوري روشن السعودي</button>
-                <button onclick="setLeagueFilter('arab')" data-league="arab" class="league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-bgCard border border-borderDark text-gray-300 hover:border-accentGreen transition-all cursor-pointer">🌍 البطولات الأفريقية والعربية</button>
-                <button onclick="setLeagueFilter('custom')" data-league="custom" class="league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-bgCard border border-borderDark text-accentGreen hover:border-accentGreen transition-all cursor-pointer">📡 قنواتي المضافة</button>
-            </div>
-
-            <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
+        </div>
     </main>
 
-    <!-- التذييل -->
-    <footer class="mt-16 border-t border-borderDark bg-bgCard/50 py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
-            <div class="flex items-center gap-2">
-                <span class="font-extrabold text-white text-sm">monciiiiiif <span class="text-accentGreen">LIVE</span></span>
-                <span>• جميع الحقوق محفوظة © 2026</span>
-            </div>
-            <p class="text-center sm:text-left">يدعم تشغيل بثوث HLS (M3U8) و MPEG-TS (.ts) و MP4 وروابط التضمين المباشرة مع تشخيص ذكي للأخطاء.</p>
-        </div>
-    </footer>
-
-    <!-- نافذة شرح الحل الجذري لمشكلة الروابط -->
-    <div id="rootCauseModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-bgCard border border-borderDark rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl">
-            <div class="p-5 border-b border-borderDark flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                    <i data-lucide="wrench" class="w-5 h-5 text-accentGreen"></i>
-                    <span>لماذا تفشل أغلب الروابط (.ts / HTTP / M3U8) وكيف نتعامل معها؟</span>
-                </h3>
-                <button onclick="closeRootCauseModal()" class="text-gray-400 hover:text-white p-1 rounded-lg cursor-pointer">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="p-5 space-y-4 text-xs leading-relaxed text-gray-300">
-                <div class="bg-bgMain border border-borderDark rounded-xl p-3.5 space-y-1">
-                    <p class="font-bold text-amber-400">1. روابط `http://` على المنفذ `:80` وامتداد `.ts`:</p>
-                    <p>المتصفحات الحديثة تمنع تحميل موارد `http://` غير المشفرة داخل صفحات `https://` (مشكلة Mixed Content)، كما أن روابط `.ts` غالباً ما تكون إما مقاطع بث خام (TS Segments) أو بثاً مباشراً يفتقر لترويسات CORS أو يكون منتهياً/مقيداً.</p>
-                </div>
-                <div class="bg-bgMain border border-borderDark rounded-xl p-3.5 space-y-1">
-                    <p class="font-bold text-amber-400">2. كيف يتعامل المشغل مع هذا النوع من الروابط؟</p>
-                    <p>يقوم المشغل أولاً بمحاولة تشغيل امتداد `.ts` عبر محرك `mpegts.js`، وإذا منع المتصفح الرابط أو كان `http://`، يتيح لك فوراً زر <strong>تجربة تحويل إلى HTTPS</strong>، أو <strong>تشغيل كـ Embed</strong>، أو <strong>نسخ الرابط لـ VLC</strong>.</p>
-                </div>
-                <div class="bg-accentGreen/10 border border-accentGreen/30 rounded-xl p-3.5 space-y-1.5">
-                    <p class="font-extrabold text-accentGreen">3. متى يعمل الرابط أفضل؟</p>
-                    <ul class="list-disc pr-4 space-y-1 text-gray-200">
-                        <li>إذا كان السيرفر يدعم `https://` ويسمح بالوصول من المتصفحات (`Access-Control-Allow-Origin`).</li>
-                        <li>إذا كان الرابط عبارة عن بث قناة مستقر ولم تنتهِ صلاحيته أو يُحظر من جهة المزود.</li>
-                        <li>في حال حظر المتصفح للرابط المباشر، فإن فتحه في VLC Media Player يتجاوز قيود CORS الخاصة بالمتصفحات.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- نافذة إضافة قناة مخصصة -->
-    <div id="addChannelModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-bgCard border border-borderDark rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-            <div class="p-5 border-b border-borderDark flex items-center justify-between">
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="radio" class="w-5 h-5 text-accentGreen"></i>
-                    <span>إضافة مباراة أو قناة بث مخصصة</span>
-                </h3>
-                <button onclick="closeAddModal()" class="text-gray-400 hover:text-white p-1 rounded-lg cursor-pointer">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <form onsubmit="saveCustomMatch(event)" class="p-5 space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1.5">عنوان المباراة أو اسم القناة *</label>
-                    <input type="text" id="customTitle" required placeholder="مثال: قناة رياضية أو بث مباشر" 
-                        class="w-full bg-bgMain border border-borderDark rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentGreen">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1.5">الفريق الأول (اختياري)</label>
-                        <input type="text" id="customHome" placeholder="مثال: ريال مدريد" 
-                            class="w-full bg-bgMain border border-borderDark rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentGreen">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1.5">الفريق الثاني (اختياري)</label>
-                        <input type="text" id="customAway" placeholder="مثال: برشلونة" 
-                            class="w-full bg-bgMain border border-borderDark rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentGreen">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1.5">رابط البث المباشر (TS / M3U8 / MP4 / YouTube / Embed) *</label>
-                    <input type="text" id="customUrl" required placeholder="https://example.com/live/stream.m3u8" dir="ltr"
-                        class="w-full bg-bgMain border border-borderDark rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentGreen">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1.5">اسم المعلق أو الوصف</label>
-                    <input type="text" id="customCommentator" placeholder="مثال: بث مباشر" 
-                        class="w-full bg-bgMain border border-borderDark rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentGreen">
-                </div>
-                <div class="pt-2 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-gray-400 hover:text-white bg-bgMain border border-borderDark cursor-pointer">إلغاء</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-accentGreen hover:bg-accentGreenHover shadow-lg shadow-accentGreen/20 cursor-pointer">حفظ وتشغيل الآن</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <script>
-        const DEMO_STREAMS = {
-            bein1: "https://edge22.776740.ir.cdn.ir/hls2/bein1.m3u8",
-            fhd: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-            hd: "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8",
-            sd: "https://moctobpltc-i.akamaihd.net/hls/live/571329/eight/playlist.m3u8",
-            backup: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+        // الرابط الداخلي لقناة beIN SPORTS 1 دون عرضه للمتفرج
+        const BEIN_CHANNEL_ENDPOINT = "https://edge22.776740.ir.cdn.ir/hls2/bein1.m3u8";
+
+        let hlsPlayer = null;
+        let guardTimer = null;
+        let lastTimeMark = -1;
+        let stallCount = 0;
+        let isRecoveringStream = false;
+        let currentQualityTier = '8K';
+        let lastRecoveryAt = 0;
+
+        const QUALITY_PROFILES = {
+            '1080': {
+                label: '1080',
+                stageClass: 'ai-stage-1080'
+            },
+            '2060': {
+                label: '2060',
+                stageClass: 'ai-stage-2060'
+            },
+            '4K': {
+                label: '4K',
+                stageClass: 'ai-stage-4K'
+            },
+            '8K': {
+                label: '8K',
+                stageClass: 'ai-stage-8K'
+            }
         };
 
-        const INTERNAL_CHANNEL_KEYS = {
-            bein1: DEMO_STREAMS.bein1,
-            fhd: DEMO_STREAMS.fhd,
-            hd: DEMO_STREAMS.hd,
-            sd: DEMO_STREAMS.sd,
-            backup: DEMO_STREAMS.backup
-        };
-
-        const LEAGUES_CONFIG = [
-            { key: 'laliga', slug: 'esp.1', name: 'الدوري الإسباني', channel: 'beIN SPORTS 1', commentator: 'تغطية مباشرة' },
-            { key: 'ucl', slug: 'uefa.champions', name: 'دوري أبطال أوروبا', channel: 'beIN SPORTS 1', commentator: 'تغطية مباشرة' },
-            { key: 'epl', slug: 'eng.1', name: 'الدوري الإنجليزي', channel: 'beIN SPORTS 1', commentator: 'تغطية مباشرة' },
-            { key: 'seriea', slug: 'ita.1', name: 'الدوري الإيطالي', channel: 'أبوظبي الرياضية', commentator: 'تغطية مباشرة' },
-            { key: 'ligue1', slug: 'fra.1', name: 'الدوري الفرنسي', channel: 'beIN SPORTS', commentator: 'تغطية مباشرة' },
-            { key: 'roshn', slug: 'ksa.1', name: 'دوري روشن السعودي', channel: 'SSC SPORTS', commentator: 'تغطية مباشرة' },
-            { key: 'arab', slug: 'caf.champions', name: 'البطولات الأفريقية والعربية', channel: 'beIN SPORTS', commentator: 'تغطية مباشرة' }
-        ];
-
-        const TEAM_ARABIC_NAMES = {
-            'Real Madrid': 'ريال مدريد',
-            'Barcelona': 'برشلونة',
-            'Atletico Madrid': 'أتلتيكو مدريد',
-            'Athletic Club': 'أتلتيك بيلباو',
-            'Real Sociedad': 'ريال سوسيداد',
-            'Sevilla': 'إشبيلية',
-            'Valencia': 'فالنسيا',
-            'Villarreal': 'فياريال',
-            'Real Betis': 'ريال بيتيس',
-            'Girona': 'جيرونا',
-            'Manchester City': 'مانشستر سيتي',
-            'Arsenal': 'آرسنال',
-            'Liverpool': 'ليفربول',
-            'Manchester United': 'مانشستر يونايتد',
-            'Chelsea': 'تشيلسي',
-            'Tottenham Hotspur': 'توتنهام',
-            'Newcastle United': 'نيوكاسل يونايتد',
-            'Aston Villa': 'أستون فيلا',
-            'Bayern Munich': 'بايرن ميونخ',
-            'Borussia Dortmund': 'بوروسيا دورتموند',
-            'Bayer Leverkusen': 'باير ليفركوزن',
-            'Inter Milan': 'إنتر ميلان',
-            'AC Milan': 'إيه سي ميلان',
-            'Juventus': 'يوفنتوس',
-            'Napoli': 'نابولي',
-            'Roma': 'روما',
-            'Lazio': 'لاتسيو',
-            'Paris Saint-Germain': 'باريس سان جيرمان',
-            'Marseille': 'مارسيليا',
-            'Lyon': 'ليون',
-            'Monaco': 'موناكو',
-            'Al Hilal': 'الهلال',
-            'Al Nassr': 'النصر',
-            'Al Ittihad': 'الاتحاد',
-            'Al Ahli': 'الأهلي'
-        };
-
-        let matches = [];
-        let customMatches = [];
-        let selectedMatchId = null;
-        let selectedLeague = 'all';
-        let selectedStatus = 'all';
-        let selectedDateOffset = 0;
-        let searchQuery = '';
-        let hlsInstance = null;
-        let mpegtsPlayer = null;
-        let isCinemaMode = false;
-        let lastAttemptedUrl = '';
-        let continuityMonitor = null;
-        let freezeRecoveryTimer = null;
-        let hlsRecoveryAttempts = 0;
-        let lastPlaybackTime = -1;
-        let stalledTicks = 0;
-        let isSeekingLocked = false;
-        let lastResizeCheck = 0;
-        let lastSearchTimer = null;
-        const TEAM_LOGO_FALLBACK = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="%231C2433" stroke="%2310B981" stroke-width="2"/><circle cx="32" cy="32" r="10" fill="none" stroke="%23FFFFFF" stroke-width="2"/></svg>';
-
-        function refreshIconsSafe() {
+        function refreshIcons() {
             if (window.lucide && typeof window.lucide.createIcons === 'function') {
                 window.lucide.createIcons();
             }
         }
 
-        function resolveInternalStreamKey(keyOrUrl) {
-            if (!keyOrUrl) return '';
-            if (INTERNAL_CHANNEL_KEYS[keyOrUrl]) {
-                return INTERNAL_CHANNEL_KEYS[keyOrUrl];
-            }
-            return sanitizeStreamUrl(keyOrUrl);
-        }
-
-        function isProtectedChannelUrl(url) {
-            return url === DEMO_STREAMS.bein1 || url.includes('bein1.m3u8');
-        }
-
-        function updateZoomQualityBoost() {
-            const now = Date.now();
-            if (now - lastResizeCheck < 180) return;
-            lastResizeCheck = now;
-
-            const videoEl = document.getElementById('hlsVideoPlayer');
-            const videoCont = document.getElementById('videoContainer');
-            if (!videoEl || !videoCont) return;
-
-            const isFullscreen = document.fullscreenElement === videoCont || document.webkitFullscreenElement === videoCont;
-            const rect = videoEl.getBoundingClientRect();
-            const isLargeViewport = rect.width >= window.innerWidth * 0.88 || rect.height >= window.innerHeight * 0.7;
-            const shouldBoost = isFullscreen || isCinemaMode || isLargeViewport;
-
-            videoEl.classList.toggle('video-zoom-boost', shouldBoost);
-            videoCont.classList.toggle('cinema-zoom-active', isCinemaMode || isFullscreen);
-
-            if (hlsInstance && hlsInstance.levels && hlsInstance.levels.length > 0) {
-                if (shouldBoost) {
-                    const highestIdx = hlsInstance.levels.length - 1;
-                    hlsInstance.nextLevel = highestIdx;
-                    hlsInstance.currentLevel = highestIdx;
+        function updateQualityButtonsUI(tier) {
+            const tiers = ['1080', '2060', '4K', '8K'];
+            tiers.forEach((t) => {
+                const btn = document.getElementById(`qBtn-${t}`);
+                if (!btn) return;
+                if (t === tier) {
+                    btn.className = 'q-btn px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 transition-all cursor-pointer';
                 } else {
-                    hlsInstance.nextLevel = -1;
+                    btn.className = 'q-btn px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold text-gray-300 hover:text-white transition-all cursor-pointer';
                 }
+            });
+        }
+
+        function setQualityTier(tier) {
+            if (!QUALITY_PROFILES[tier]) return;
+            currentQualityTier = tier;
+            const profile = QUALITY_PROFILES[tier];
+            updateQualityButtonsUI(tier);
+
+            const video = document.getElementById('beinPlayer');
+            if (video) {
+                video.className = `w-full h-full object-contain bg-black ${profile.stageClass} anti-lag-mode`;
             }
         }
 
-        function toggleFullscreenVideo() {
-            const videoCont = document.getElementById('videoContainer');
-            if (!videoCont) return;
-            if (!document.fullscreenElement) {
-                if (videoCont.requestFullscreen) {
-                    videoCont.requestFullscreen().catch(() => {});
-                }
-            } else {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen().catch(() => {});
-                }
+        function toggleFullscreen() {
+            const box = document.getElementById('stageContainer');
+            if (!box) return;
+            if (document.fullscreenElement) {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            } else if (box.requestFullscreen) {
+                box.requestFullscreen().catch(() => {});
+            } else if (box.webkitRequestFullscreen) {
+                box.webkitRequestFullscreen();
             }
+        }
+
+        function lockHighestQuality(hls) {
+            if (!hls || !Array.isArray(hls.levels) || hls.levels.length === 0) return;
+            const topIdx = hls.levels.length - 1;
+            if (hls.autoLevelCapping !== topIdx) hls.autoLevelCapping = topIdx;
+            if (hls.startLevel !== topIdx) hls.startLevel = topIdx;
+            if (hls.nextLevel !== topIdx) hls.nextLevel = topIdx;
+            if (hls.currentLevel !== topIdx) {
+                hls.currentLevel = topIdx;
+            }
+        }
+
+        // محسن مضاد للاق: تحريك مؤشر التشغيل إلى حافة البث المباشر بأمان لتفادي التجمد الطويل
+        function applyAntiLagSync(video, hls) {
+            if (!video) return;
+            try {
+                if (hls && typeof hls.liveSyncPosition === 'number' && Number.isFinite(hls.liveSyncPosition)) {
+                    const drift = hls.liveSyncPosition - video.currentTime;
+                    if (drift > 8) {
+                        video.currentTime = Math.max(0, hls.liveSyncPosition - 1.5);
+                    }
+                } else if (video.buffered && video.buffered.length > 0) {
+                    const endBuf = video.buffered.end(video.buffered.length - 1);
+                    if (endBuf - video.currentTime > 10 && Number.isFinite(endBuf)) {
+                        video.currentTime = Math.max(0, endBuf - 1.5);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // إعادة تهيئة ناعمة عند تجمد الصورة واستمرار الصوت دون تفويت أو تقطيع متكرر
+        function recoverFrozenVideo(video) {
+            const now = Date.now();
+            if (!video || isRecoveringStream || (now - lastRecoveryAt) < 2000) return;
+            isRecoveringStream = true;
+            lastRecoveryAt = now;
+            try {
+                if (hlsPlayer) {
+                    applyAntiLagSync(video, hlsPlayer);
+                    hlsPlayer.recoverMediaError();
+                    hlsPlayer.startLoad();
+                    lockHighestQuality(hlsPlayer);
+                } else {
+                    const currentPos = video.currentTime;
+                    video.load();
+                    if (currentPos > 0) {
+                        video.currentTime = currentPos;
+                    }
+                }
+                video.play().catch(() => {});
+            } catch (err) {
+                initBeinStream();
+            } finally {
+                setTimeout(() => {
+                    isRecoveringStream = false;
+                }, 1200);
+            }
+        }
+
+        function initBeinStream() {
+            const video = document.getElementById('beinPlayer');
+            const loadingBox = document.getElementById('loadingBox');
+            const statusText = document.getElementById('statusText');
+            if (!video) return;
+
+            if (hlsPlayer) {
+                hlsPlayer.destroy();
+                hlsPlayer = null;
+            }
+
+            video.muted = false;
+            video.volume = 1.0;
+            video.playbackRate = 1.0;
+
+            if (window.Hls && Hls.isSupported()) {
+                hlsPlayer = new Hls({
+                    enableWorker: true,
+                    lowLatencyMode: false,
+                    liveSyncDurationCount: 5,
+                    liveMaxLatencyDurationCount: 12,
+                    maxBufferLength: 45,
+                    maxMaxBufferLength: 60,
+                    backBufferLength: 15,
+                    fragLoadingMaxRetry: 30,
+                    manifestLoadingMaxRetry: 25,
+                    levelLoadingMaxRetry: 25,
+                    capLevelToPlayerSize: false
+                });
+
+                hlsPlayer.loadSource(BEIN_CHANNEL_ENDPOINT);
+                hlsPlayer.attachMedia(video);
+
+                hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
+                    lockHighestQuality(hlsPlayer);
+                    if (loadingBox) loadingBox.classList.add('hidden');
+                    video.play().catch(() => {});
+                });
+
+                // تحريك فوري عند رصد توقف أو عدم تقدم الإطارات رغم استمرار البث
+                hlsPlayer.on(Hls.Events.FRAG_BUFFERED, () => {
+                    if (video.paused && !video.ended) {
+                        video.play().catch(() => {});
+                    }
+                });
+
+                hlsPlayer.on(Hls.Events.ERROR, (event, data) => {
+                    if (data && data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                        try { hlsPlayer.startLoad(); } catch (e) {}
+                        return;
+                    }
+                    if (data && data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                        try { hlsPlayer.recoverMediaError(); } catch (e) {}
+                        return;
+                    }
+                    if (data && data.fatal && statusText && loadingBox) {
+                        statusText.textContent = 'يتعذر الوصول إلى البث حالياً، جاري إعادة المحاولة...';
+                        loadingBox.classList.remove('hidden');
+                        setTimeout(initBeinStream, 2500);
+                    }
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = BEIN_CHANNEL_ENDPOINT;
+                video.addEventListener('loadedmetadata', () => {
+                    if (loadingBox) loadingBox.classList.add('hidden');
+                    video.play().catch(() => {});
+                }, { once: true });
+            }
+        }
+
+        function startStreamGuard() {
+            if (guardTimer) clearInterval(guardTimer);
+            guardTimer = setInterval(() => {
+                if (document.hidden) return;
+                const video = document.getElementById('beinPlayer');
+                if (!video) return;
+
+                if (video.playbackRate !== 1.0) video.playbackRate = 1.0;
+
+                if (hlsPlayer) {
+                    lockHighestQuality(hlsPlayer);
+                    applyAntiLagSync(video, hlsPlayer);
+                }
+
+                if (!video.paused && !video.ended) {
+                    if (Math.abs(video.currentTime - lastTimeMark) < 0.02 || video.readyState < 2) {
+                        stallCount++;
+                        if (stallCount >= 1) {
+                            stallCount = 0;
+                            recoverFrozenVideo(video);
+                        }
+                    } else {
+                        stallCount = 0;
+                    }
+                    lastTimeMark = video.currentTime;
+                } else if (video.paused && !video.ended && video.readyState >= 2) {
+                    video.play().catch(() => {});
+                }
+            }, 1000);
         }
 
         window.onload = function() {
-            loadCustomMatches();
-            renderDateSelector();
-            fetchRealMatches(0, false);
-            attachVideoContinuityListeners();
-            startContinuityShield();
-            refreshIconsSafe();
+            refreshIcons();
+            initBeinStream();
+            startStreamGuard();
+            setQualityTier('8K');
 
-            document.addEventListener('fullscreenchange', updateZoomQualityBoost);
-            document.addEventListener('webkitfullscreenchange', updateZoomQualityBoost);
-            window.addEventListener('resize', updateZoomQualityBoost, { passive: true });
-
-            const searchInput = document.getElementById('searchInput');
-            if (searchInput) {
-                searchInput.addEventListener('input', (e) => {
-                    const val = e.target.value.trim().toLowerCase();
-                    if (lastSearchTimer) clearTimeout(lastSearchTimer);
-                    lastSearchTimer = setTimeout(() => {
-                        searchQuery = val;
-                        renderMatches();
-                    }, 140);
+            const video = document.getElementById('beinPlayer');
+            if (video) {
+                video.addEventListener('playing', () => {
+                    const loadingBox = document.getElementById('loadingBox');
+                    if (loadingBox) loadingBox.classList.add('hidden');
+                    if (hlsPlayer) lockHighestQuality(hlsPlayer);
+                });
+                video.addEventListener('waiting', () => {
+                    if (video.readyState < 3) {
+                        recoverFrozenVideo(video);
+                    }
+                });
+                video.addEventListener('stalled', () => {
+                    recoverFrozenVideo(video);
+                });
+                video.addEventListener('suspend', () => {
+                    if (!video.paused && !video.ended) {
+                        recoverFrozenVideo(video);
+                    }
+                });
+                video.addEventListener('ratechange', () => {
+                    if (video.playbackRate !== 1.0) video.playbackRate = 1.0;
                 });
             }
 
             document.addEventListener('keydown', (e) => {
                 if (['ArrowLeft', 'ArrowRight', 'KeyJ', 'KeyL'].includes(e.code)) {
-                    const activeTag = document.activeElement && document.activeElement.tagName;
-                    if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
-                        e.preventDefault();
-                        return;
-                    }
-                }
-                if (e.key === 'Escape') {
-                    closeAddModal();
-                    closeRootCauseModal();
+                    e.preventDefault();
                 }
             });
         };
-
-        function sanitizeStreamUrl(raw) {
-            if (!raw) return '';
-            let cleaned = raw.trim().replace(/^["']+|["']+$/g, '');
-            const iframeSrcMatch = cleaned.match(/<iframe[^>]+src=["']([^"']+)["']/i);
-            if (iframeSrcMatch && iframeSrcMatch[1]) {
-                cleaned = iframeSrcMatch[1].trim();
-            }
-            if (/^[\w.-]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(cleaned) && !/^https?:\/\//i.test(cleaned)) {
-                cleaned = 'https://' + cleaned;
-            }
-            return cleaned;
-        }
-
-        function convertHttpToHttps(url) {
-            if (!url) return '';
-            return url.replace(/^http:\/\//i, 'https://').replace(/:80(?=\/|$)/, '');
-        }
-
-        function translateTeam(name) {
-            if (!name) return 'فريق';
-            if (TEAM_ARABIC_NAMES[name]) return TEAM_ARABIC_NAMES[name];
-            for (const [en, ar] of Object.entries(TEAM_ARABIC_NAMES)) {
-                if (name.toLowerCase().includes(en.toLowerCase())) return ar;
-            }
-            return name;
-        }
-
-        function getDateByOffset(offsetDays) {
-            const d = new Date();
-            d.setDate(d.getDate() + offsetDays);
-            return d;
-        }
-
-        function formatApiDate(dateObj) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const day = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}${m}${day}`;
-        }
-
-        function formatAlgeriaTime(isoString) {
-            try {
-                const dt = new Date(isoString);
-                return dt.toLocaleTimeString('ar-DZ', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: false,
-                    timeZone: 'Africa/Algiers'
-                });
-            } catch (e) {
-                return '21:00';
-            }
-        }
-
-        function renderDateSelector() {
-            const bar = document.getElementById('dateSelectorBar');
-            const badge = document.getElementById('todayDateBadge');
-            const currentDateObj = getDateByOffset(selectedDateOffset);
-
-            if (badge) {
-                badge.textContent = currentDateObj.toLocaleDateString('ar-DZ', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                    timeZone: 'Africa/Algiers'
-                });
-            }
-
-            const offsets = [
-                { offset: -1, label: 'أمس' },
-                { offset: 0, label: 'اليوم' },
-                { offset: 1, label: 'غداً' },
-                { offset: 2, label: 'بعد غد' }
-            ];
-
-            bar.innerHTML = offsets.map(item => {
-                const d = getDateByOffset(item.offset);
-                const shortDay = d.toLocaleDateString('ar-DZ', { day: 'numeric', month: 'short', timeZone: 'Africa/Algiers' });
-                const active = item.offset === selectedDateOffset;
-                return `
-                    <button onclick="selectDateOffset(${item.offset})" 
-                        class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${active ? 'bg-accentGreen text-white border-accentGreen shadow-md shadow-accentGreen/20' : 'bg-bgCard text-gray-300 border-borderDark hover:border-accentGreen'}">
-                        <span>${item.label}</span>
-                        <span class="opacity-80 mr-1">(${shortDay})</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function selectDateOffset(offset) {
-            selectedDateOffset = offset;
-            renderDateSelector();
-            fetchRealMatches(offset, true);
-        }
-
-        function buildFallbackMatches(dateObj) {
-            const timeLabel = dateObj.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Algiers' });
-            return [
-                {
-                    id: 'demo-laliga-1',
-                    league: 'laliga',
-                    leagueName: 'الدوري الإسباني',
-                    status: 'live',
-                    time: timeLabel,
-                    minute: 'LIVE',
-                    homeTeam: 'ريال مدريد',
-                    awayTeam: 'برشلونة',
-                    homeScore: 1,
-                    awayScore: 1,
-                    homeLogo: 'https://a.espncdn.com/i/teamlogos/soccer/500/86.png',
-                    awayLogo: 'https://a.espncdn.com/i/teamlogos/soccer/500/83.png',
-                    channel: 'beIN SPORTS 1',
-                    commentator: 'تغطية مباشرة',
-                    viewers: '24,850',
-                    servers: [
-                        { name: "beIN SPORTS 1 (مباشر)", channelKey: "bein1" },
-                        { name: "سيرفر 2 (FHD HLS)", channelKey: "fhd" },
-                        { name: "سيرفر 3 (MP4)", channelKey: "backup" }
-                    ],
-                    stats: { possession: [52, 48], shots: [11, 9], shotsOnTarget: [5, 4], corners: [6, 5] },
-                    events: [{ min: 'مباشر', text: 'انطلاق البث المباشر للقاء' }],
-                    lineup: ['البطولة: الدوري الإسباني (LaLiga)', 'الملعب: سانتياغو برنابيو', 'البث: متصل بدون تفويت']
-                }
-            ];
-        }
-
-        async function fetchRealMatches(offsetDays = 0, showNotification = false) {
-            const grid = document.getElementById('matchesGrid');
-            const targetDate = getDateByOffset(offsetDays);
-            const apiDateStr = formatApiDate(targetDate);
-
-            if (showNotification && grid) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-bgCard border border-borderDark rounded-2xl p-8 text-center space-y-2">
-                        <div class="w-8 h-8 border-4 border-accentGreen border-t-transparent rounded-full animate-spin mx-auto"></div>
-                        <p class="text-xs font-bold text-gray-300">جاري جلب جدول المباريات الحقيقي...</p>
-                    </div>
-                `;
-            }
-
-            const fetched = [];
-            await Promise.all(LEAGUES_CONFIG.map(async (cfg) => {
-                try {
-                    const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${cfg.slug}/scoreboard?dates=${apiDateStr}`;
-                    const res = await fetch(url);
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    const events = Array.isArray(data.events) ? data.events : [];
-
-                    events.forEach((ev, idx) => {
-                        const comp = ev.competitions && ev.competitions[0];
-                        if (!comp || !Array.isArray(comp.competitors) || comp.competitors.length < 2) return;
-
-                        const homeComp = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
-                        const awayComp = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
-
-                        const stateName = ev.status && ev.status.type && ev.status.type.state ? ev.status.type.state : 'pre';
-                        let status = 'upcoming';
-                        let minute = '';
-                        if (stateName === 'in') {
-                            status = 'live';
-                            minute = (ev.status && ev.status.displayClock) ? `${ev.status.displayClock}'` : 'LIVE';
-                        } else if (stateName === 'post') {
-                            status = 'finished';
-                        }
-
-                        const homeName = translateTeam(homeComp.team && (homeComp.team.shortDisplayName || homeComp.team.displayName));
-                        const awayName = translateTeam(awayComp.team && (awayComp.team.shortDisplayName || awayComp.team.displayName));
-                        const homeScore = parseInt(homeComp.score || '0', 10) || 0;
-                        const awayScore = parseInt(awayComp.score || '0', 10) || 0;
-                        const venueName = (comp.venue && comp.venue.fullName) ? comp.venue.fullName : 'ملعب المباراة';
-
-                        fetched.push({
-                            id: `espn-${cfg.slug}-${ev.id || idx}`,
-                            league: cfg.key,
-                            leagueName: cfg.name,
-                            status: status,
-                            time: formatAlgeriaTime(ev.date),
-                            minute: minute,
-                            homeTeam: homeName,
-                            awayTeam: awayName,
-                            homeScore: homeScore,
-                            awayScore: awayScore,
-                            homeLogo: (homeComp.team && homeComp.team.logo) || TEAM_LOGO_FALLBACK,
-                            awayLogo: (awayComp.team && awayComp.team.logo) || TEAM_LOGO_FALLBACK,
-                            channel: cfg.channel,
-                            commentator: cfg.commentator,
-                            viewers: `${(8400 + ((idx * 1730) % 19500)).toLocaleString('en-US')}`,
-                            servers: [
-                                { name: "beIN SPORTS 1 (مباشر)", channelKey: "bein1" },
-                                { name: "سيرفر 2 (FHD HLS)", channelKey: "fhd" },
-                                { name: "سيرفر 3 (MP4)", channelKey: "backup" }
-                            ],
-                            stats: {
-                                possession: [50, 50],
-                                shots: [status === 'upcoming' ? 0 : 8, status === 'upcoming' ? 0 : 7],
-                                shotsOnTarget: [status === 'upcoming' ? 0 : 3, status === 'upcoming' ? 0 : 3],
-                                corners: [status === 'upcoming' ? 0 : 4, status === 'upcoming' ? 0 : 3]
-                            },
-                            events: [
-                                { min: formatAlgeriaTime(ev.date), text: `موعد اللقاء: ${homeName} ضد ${awayName}` },
-                                { min: 'الملعب', text: venueName }
-                            ],
-                            lineup: [
-                                `البطولة: ${cfg.name}`,
-                                `الملعب: ${venueName}`,
-                                `حالة اللقاء: ${status === 'live' ? 'جاري الآن' : status === 'finished' ? 'انتهت المباراة' : 'لم تبدأ بعد'}`
-                            ]
-                        });
-                    });
-                } catch (e) {}
-            }));
-
-            const baseList = fetched.length > 0 ? fetched : buildFallbackMatches(targetDate);
-            matches = [...customMatches, ...baseList];
-
-            if (matches.length > 0 && !matches.some(m => m.id === selectedMatchId)) {
-                const preferred = matches.find(m => m.status === 'live') || matches[0];
-                selectMatch(preferred.id, false);
-            } else {
-                renderMatches();
-            }
-
-            if (showNotification) {
-                showToast(`تم تحديث جدول المباريات (${baseList.length} مباراة)`, 'success');
-            }
-        }
-
-        function attachVideoContinuityListeners() {
-            const videoEl = document.getElementById('hlsVideoPlayer');
-            if (!videoEl) return;
-
-            videoEl.addEventListener('seeking', () => {
-                if (isSeekingLocked) return;
-                if (lastPlaybackTime > 0 && Math.abs(videoEl.currentTime - lastPlaybackTime) > 0.6) {
-                    isSeekingLocked = true;
-                    videoEl.currentTime = lastPlaybackTime;
-                    setTimeout(() => { isSeekingLocked = false; }, 120);
-                }
-            });
-
-            videoEl.addEventListener('timeupdate', () => {
-                if (!videoEl.seeking && !videoEl.paused) {
-                    lastPlaybackTime = videoEl.currentTime;
-                }
-            });
-
-            videoEl.addEventListener('ratechange', () => {
-                if (videoEl.playbackRate !== 1.0) {
-                    videoEl.playbackRate = 1.0;
-                }
-            });
-
-            videoEl.addEventListener('waiting', () => {
-                if (hlsInstance) {
-                    try { hlsInstance.startLoad(); } catch (e) {}
-                }
-            });
-
-            videoEl.addEventListener('playing', () => {
-                stalledTicks = 0;
-                updateZoomQualityBoost();
-            });
-
-            videoEl.addEventListener('stalled', () => {
-                if (hlsInstance) {
-                    try { hlsInstance.startLoad(); } catch (e) {}
-                }
-            });
-        }
-
-        function startContinuityShield() {
-            if (continuityMonitor) clearInterval(continuityMonitor);
-            continuityMonitor = setInterval(() => {
-                if (document.hidden) return;
-                const videoEl = document.getElementById('hlsVideoPlayer');
-                if (!videoEl || videoEl.classList.contains('hidden') || !lastAttemptedUrl) return;
-
-                if (videoEl.playbackRate !== 1.0) {
-                    videoEl.playbackRate = 1.0;
-                }
-
-                if (!videoEl.paused && !videoEl.ended) {
-                    if (Math.abs(videoEl.currentTime - lastPlaybackTime) < 0.02) {
-                        stalledTicks++;
-                        if (stalledTicks >= 4) {
-                            stalledTicks = 0;
-                            if (hlsInstance) {
-                                try { hlsInstance.startLoad(); } catch (e) {}
-                            }
-                            videoEl.play().catch(() => {});
-                        }
-                    } else {
-                        stalledTicks = 0;
-                    }
-                    lastPlaybackTime = videoEl.currentTime;
-                }
-            }, 2200);
-        }
-
-        function forceLiveSync(notify = false) {
-            const videoEl = document.getElementById('hlsVideoPlayer');
-            if (videoEl) {
-                videoEl.playbackRate = 1.0;
-                videoEl.play().catch(() => {});
-                if (hlsInstance) {
-                    try { hlsInstance.startLoad(); } catch (e) {}
-                }
-                if (notify) showToast('البث المباشر يعمل بسلاسة بسرعة طبيعية 1.0x', 'success');
-            }
-        }
-
-        function loadCustomMatches() {
-            const saved = localStorage.getItem('koora_custom_matches');
-            if (saved) {
-                try {
-                    customMatches = JSON.parse(saved);
-                } catch (e) {
-                    customMatches = [];
-                }
-            }
-        }
-
-        function selectMatch(matchId, scrollToPlayer = true) {
-            const match = matches.find(m => m.id === matchId);
-            if (!match) return;
-
-            selectedMatchId = matchId;
-            document.getElementById('currentMatchTitle').textContent = `${match.homeTeam} 🆚 ${match.awayTeam}`;
-            document.getElementById('currentMatchMeta').innerHTML = `
-                <span>${match.leagueName}</span> • <span>${match.commentator}</span> • <span>${match.channel}</span>
-            `;
-            document.getElementById('viewerCount').textContent = match.viewers;
-
-            const badge = document.getElementById('playerLiveBadge');
-            if (match.status === 'live') {
-                badge.className = "inline-flex items-center gap-1.5 bg-liveRed/15 text-liveRed border border-liveRed/30 px-3 py-1 rounded-full text-xs font-bold";
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-liveRed live-dot"></span> مباشر الآن (${match.minute})`;
-            } else if (match.status === 'upcoming') {
-                badge.className = "inline-flex items-center gap-1.5 bg-amber-500/15 text-amber-400 border border-amber-500/30 px-3 py-1 rounded-full text-xs font-bold";
-                badge.innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i> تبدأ الساعة ${match.time}`;
-            } else {
-                badge.className = "inline-flex items-center gap-1.5 bg-gray-700/40 text-gray-300 border border-gray-600 px-3 py-1 rounded-full text-xs font-bold";
-                badge.innerHTML = `انتهت المباراة (${match.homeScore} - ${match.awayScore})`;
-            }
-
-            const serversContainer = document.getElementById('serversList');
-            serversContainer.innerHTML = match.servers.map((srv, idx) => `
-                <button onclick="switchServer(${idx}, '${srv.channelKey || srv.url || 'bein1'}', '${srv.name}')" 
-                    class="server-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${idx === 0 ? 'bg-accentGreen text-white border-accentGreen shadow-md shadow-accentGreen/20' : 'bg-bgMain text-gray-300 border-borderDark hover:border-accentGreen'}">
-                    ${srv.name}
-                </button>
-            `).join('');
-
-            if (match.servers && match.servers.length > 0) {
-                loadStreamUrl(match.servers[0].channelKey || match.servers[0].url || 'bein1');
-            }
-
-            updateSidePanel(match);
-            renderMatches();
-            refreshIconsSafe();
-
-            if (scrollToPlayer) {
-                document.getElementById('playerSection').scrollIntoView({ behavior: 'auto', block: 'start' });
-            }
-        }
-
-        function switchServer(index, url, name) {
-            document.querySelectorAll('.server-btn').forEach((btn, i) => {
-                if (i === index) {
-                    btn.className = "server-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border bg-accentGreen text-white border-accentGreen shadow-md shadow-accentGreen/20";
-                } else {
-                    btn.className = "server-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border bg-bgMain text-gray-300 border-borderDark hover:border-accentGreen";
-                }
-            });
-            showToast(`تم التحويل إلى ${name}`, 'success');
-            loadStreamUrl(url);
-        }
-
-        function cleanupPlayers() {
-            if (hlsInstance) {
-                hlsInstance.destroy();
-                hlsInstance = null;
-            }
-            if (mpegtsPlayer) {
-                try {
-                    mpegtsPlayer.unload();
-                    mpegtsPlayer.detachMediaElement();
-                    mpegtsPlayer.destroy();
-                } catch (e) {}
-                mpegtsPlayer = null;
-            }
-        }
-
-        function showDiagnosticError(customReason) {
-            const overlay = document.getElementById('playerOverlay');
-            const diagBox = document.getElementById('playerDiagnosticBox');
-            const reasonEl = document.getElementById('diagnosticReason');
-            const previewEl = document.getElementById('normalizedUrlPreview');
-
-            overlay.classList.add('hidden');
-            if (customReason) reasonEl.textContent = customReason;
-            if (lastAttemptedUrl && !isProtectedChannelUrl(lastAttemptedUrl)) {
-                previewEl.textContent = lastAttemptedUrl;
-                previewEl.classList.remove('hidden');
-            } else {
-                previewEl.textContent = 'قناة مدمجة داخل التطبيق (مخفية عن المتفرج)';
-                previewEl.classList.remove('hidden');
-            }
-            diagBox.classList.remove('hidden');
-            refreshIconsSafe();
-        }
-
-        function loadStreamUrl(rawUrlOrKey, forceEmbed = false) {
-            const url = resolveInternalStreamKey(rawUrlOrKey);
-            if (!url) return;
-            lastAttemptedUrl = url;
-            lastPlaybackTime = -1;
-            stalledTicks = 0;
-
-            const videoEl = document.getElementById('hlsVideoPlayer');
-            const iframeEl = document.getElementById('iframeVideoPlayer');
-            const overlay = document.getElementById('playerOverlay');
-            const diagBox = document.getElementById('playerDiagnosticBox');
-
-            diagBox.classList.add('hidden');
-            overlay.classList.remove('hidden');
-
-            cleanupPlayers();
-            videoEl.pause();
-            videoEl.removeAttribute('src');
-            videoEl.load();
-            iframeEl.src = '';
-
-            const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-            if (ytMatch || forceEmbed) {
-                videoEl.classList.add('hidden');
-                iframeEl.classList.remove('hidden');
-                iframeEl.src = ytMatch ? `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` : url;
-                setTimeout(() => overlay.classList.add('hidden'), 800);
-                return;
-            }
-
-            if (window.location.protocol === 'https:' && /^http:\/\//i.test(url)) {
-                showDiagnosticError('المتصفح يحظر روابط HTTP غير المشفرة داخل صفحات HTTPS لحماية الأمان (Mixed Content). اضغط على "تجربة تحويل إلى HTTPS" أو انسخ الرابط لـ VLC.');
-                return;
-            }
-
-            videoEl.classList.remove('hidden');
-            iframeEl.classList.add('hidden');
-
-            const isTsStream = /\.ts(\?|$)/i.test(url);
-            const isHlsStream = /\.m3u8(\?|$)/i.test(url) || url.includes('m3u8');
-
-            let streamResolved = false;
-            const timeoutGuard = setTimeout(() => {
-                if (!streamResolved) {
-                    cleanupPlayers();
-                    showDiagnosticError('انتهت مهلة الاتصال بالسيرفر (Timeout). السيرفر لا يستجيب أو يحظر التشغيل من المتصفحات عبر سياسة CORS.');
-                }
-            }, 9000);
-
-            if (isTsStream && window.mpegts && mpegts.isSupported()) {
-                try {
-                    mpegtsPlayer = mpegts.createPlayer({
-                        type: 'mpegts',
-                        isLive: true,
-                        url: url
-                    }, {
-                        enableWorker: true,
-                        enableStashBuffer: false,
-                        stashInitialSize: 64,
-                        liveBufferLatencyChasing: false
-                    });
-                    mpegtsPlayer.attachMediaElement(videoEl);
-                    mpegtsPlayer.load();
-                    mpegtsPlayer.play().catch(() => {});
-
-                    mpegtsPlayer.on(mpegts.Events.MEDIA_INFO, () => {
-                        streamResolved = true;
-                        clearTimeout(timeoutGuard);
-                        overlay.classList.add('hidden');
-                    });
-
-                    mpegtsPlayer.on(mpegts.Events.ERROR, () => {
-                        if (!streamResolved) {
-                            streamResolved = true;
-                            clearTimeout(timeoutGuard);
-                            cleanupPlayers();
-                            showDiagnosticError('تعذر تشغيل رابط (.ts) مباشرة داخل المتصفح بسبب قيود CORS أو صيغة البث. جرب فتحه في VLC أو كـ Embed.');
-                        }
-                    });
-                    return;
-                } catch (err) {}
-            }
-
-            if (isHlsStream && window.Hls && Hls.isSupported()) {
-                hlsRecoveryAttempts = 0;
-                hlsInstance = new Hls({
-                    enableWorker: true,
-                    lowLatencyMode: false,
-                    liveSyncDurationCount: 4,
-                    liveMaxLatencyDurationCount: 8,
-                    liveDurationInfinity: true,
-                    abrEwmaDefaultEstimate: 1000000,
-                    abrEwmaFastLive: 2.5,
-                    abrEwmaSlowLive: 6.0,
-                    abrBandWidthFactor: 0.80,
-                    abrBandWidthUpFactor: 0.65,
-                    maxBufferLength: 16,
-                    maxMaxBufferLength: 24,
-                    backBufferLength: 6,
-                    maxBufferHole: 0.3,
-                    nudgeOffset: 0.05,
-                    nudgeMaxRetry: 10,
-                    fragLoadingMaxRetry: 10,
-                    fragLoadingRetryDelay: 400,
-                    manifestLoadingMaxRetry: 8,
-                    levelLoadingMaxRetry: 8,
-                    startLevel: -1,
-                    capLevelToPlayerSize: true
-                });
-                hlsInstance.loadSource(url);
-                hlsInstance.attachMedia(videoEl);
-                hlsInstance.on(Hls.Events.MANIFEST_PARSED, function(event, data) {
-                    if (data && data.levels && data.levels.length > 0) {
-                        const videoCont = document.getElementById('videoContainer');
-                        const isFullscreenOrCinema = isCinemaMode || document.fullscreenElement === videoCont;
-                        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-                        const isSlowNet = !isFullscreenOrCinema && conn && (conn.saveData || ['slow-2g', '2g', '3g'].includes(conn.effectiveType) || (conn.downlink && conn.downlink < 2.5));
-                        const targetLevel = isFullscreenOrCinema ? Math.min(data.levels.length - 1, Math.max(0, data.levels.length - 2)) : (isSlowNet ? 0 : Math.min(data.levels.length - 1, 1));
-                        hlsInstance.startLevel = targetLevel;
-                        hlsInstance.nextLevel = -1;
-                    }
-                    streamResolved = true;
-                    clearTimeout(timeoutGuard);
-                    overlay.classList.add('hidden');
-                    videoEl.playbackRate = 1.0;
-                    updateZoomQualityBoost();
-                    videoEl.play().catch(() => {});
-                });
-                hlsInstance.on(Hls.Events.ERROR, function(event, data) {
-                    if (data.type === Hls.ErrorTypes.NETWORK_ERROR && hlsRecoveryAttempts < 10) {
-                        hlsRecoveryAttempts++;
-                        if (freezeRecoveryTimer) clearTimeout(freezeRecoveryTimer);
-                        freezeRecoveryTimer = setTimeout(() => {
-                            if (hlsInstance) {
-                                try { hlsInstance.startLoad(); } catch (e) {}
-                            }
-                        }, 600);
-                        return;
-                    }
-                    if (data.type === Hls.ErrorTypes.MEDIA_ERROR && hlsRecoveryAttempts < 10) {
-                        hlsRecoveryAttempts++;
-                        try { hlsInstance.recoverMediaError(); } catch (e) {}
-                        return;
-                    }
-                    if (data.fatal && !streamResolved) {
-                        streamResolved = true;
-                        clearTimeout(timeoutGuard);
-                        showDiagnosticError('فشل تشغيل رابط M3U8 داخل المتصفح بسبب حظر CORS أو انتهاء صلاحية البث أو قيود المصدر.');
-                    }
-                });
-            } else {
-                videoEl.src = url;
-                videoEl.onloadedmetadata = () => {
-                    streamResolved = true;
-                    clearTimeout(timeoutGuard);
-                    overlay.classList.add('hidden');
-                    videoEl.playbackRate = 1.0;
-                    videoEl.play().catch(() => {});
-                };
-                videoEl.onerror = () => {
-                    if (!streamResolved) {
-                        streamResolved = true;
-                        clearTimeout(timeoutGuard);
-                        showDiagnosticError('تعذر تشغيل الرابط في المشغل المباشر. جرب فتحه في VLC أو كـ Embed.');
-                    }
-                };
-            }
-        }
-
-        function tryHttpsVariant() {
-            if (!lastAttemptedUrl) return;
-            const upgraded = convertHttpToHttps(lastAttemptedUrl);
-            document.getElementById('quickStreamUrl').value = upgraded;
-            showToast('جاري تجربة الاتصال الآمن HTTPS...', 'success');
-            loadStreamUrl(upgraded, false);
-        }
-
-        function retryCurrentStreamAsEmbed() {
-            if (!lastAttemptedUrl) return;
-            showToast('جاري محاولة التشغيل في وضع التضمين Embed...', 'success');
-            loadStreamUrl(lastAttemptedUrl, true);
-        }
-
-        function openInNewTab() {
-            if (!lastAttemptedUrl) return;
-            window.open(lastAttemptedUrl, '_blank', 'noopener,noreferrer');
-        }
-
-        function copyStreamUrl() {
-            if (!lastAttemptedUrl) return;
-            navigator.clipboard.writeText(lastAttemptedUrl).then(() => {
-                showToast('تم نسخ الرابط! افتح VLC واضغط Ctrl+V لتشغيله', 'success');
-            }).catch(() => {
-                showToast('تعذر النسخ التلقائي، انسخ الرابط يدوياً من الشاشة', 'error');
-            });
-        }
-
-        function switchToWorkingDemo() {
-            playBeinChannel('سيرفر مباشر 1 (FHD)', DEMO_STREAMS.fhd);
-        }
-
-        function playQuickUrl() {
-            const input = document.getElementById('quickStreamUrl');
-            const rawUrl = input.value.trim();
-            if (!rawUrl) {
-                showToast('الرجاء إدخال رابط البث المباشر أولاً', 'error');
-                return;
-            }
-            const cleanUrl = sanitizeStreamUrl(rawUrl);
-            input.value = cleanUrl;
-            document.getElementById('currentMatchTitle').textContent = "بث مباشر خارجي مخصص";
-            document.getElementById('currentMatchMeta').textContent = isProtectedChannelUrl(cleanUrl) ? "بث قناة داخل التطبيق • monciiiiiif" : cleanUrl;
-            showToast('جاري فحص وتشغيل الرابط...', 'success');
-            loadStreamUrl(cleanUrl);
-        }
-
-        function playBeinChannel(channelName, channelKeyOrUrl) {
-            document.getElementById('currentMatchTitle').textContent = channelName;
-            document.getElementById('currentMatchMeta').innerHTML = `<span>بث مباشر داخل التطبيق</span> • <span>monciiiiiif</span>`;
-            const badge = document.getElementById('playerLiveBadge');
-            badge.className = "inline-flex items-center gap-1.5 bg-accentGreen/15 text-accentGreen border border-accentGreen/30 px-3 py-1 rounded-full text-xs font-bold";
-            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-liveRed live-dot"></span> ${channelName}`;
-            
-            showToast(`جاري تشغيل ${channelName} مباشرة...`, 'success');
-            loadStreamUrl(channelKeyOrUrl);
-            document.getElementById('playerSection').scrollIntoView({ behavior: 'auto', block: 'start' });
-        }
-
-        function updateSidePanel(match) {
-            document.getElementById('statTeamHome').textContent = match.homeTeam;
-            document.getElementById('statTeamAway').textContent = match.awayTeam;
-
-            const s = match.stats;
-            const statsData = [
-                { label: 'الاستحواذ على الكرة %', home: s.possession[0], away: s.possession[1], isPercent: true },
-                { label: 'إجمالي التسديدات', home: s.shots[0], away: s.shots[1], isPercent: false },
-                { label: 'التسديدات على المرمى', home: s.shotsOnTarget[0], away: s.shotsOnTarget[1], isPercent: false },
-                { label: 'الضربات الركنية', home: s.corners[0], away: s.corners[1], isPercent: false }
-            ];
-
-            document.getElementById('matchStatsBars').innerHTML = statsData.map(item => {
-                const total = (item.home + item.away) || 1;
-                const homePct = Math.round((item.home / total) * 100);
-                return `
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between text-xs font-bold">
-                            <span class="text-white">${item.home}${item.isPercent ? '%' : ''}</span>
-                            <span class="text-gray-400 font-normal">${item.label}</span>
-                            <span class="text-white">${item.away}${item.isPercent ? '%' : ''}</span>
-                        </div>
-                        <div class="w-full h-2 bg-bgMain rounded-full overflow-hidden flex">
-                            <div class="bg-accentGreen h-full transition-all duration-500" style="width: ${homePct}%"></div>
-                            <div class="bg-gray-600 h-full transition-all duration-500" style="width: ${100 - homePct}%"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            document.getElementById('matchEventsList').innerHTML = (match.events || []).map(ev => `
-                <div class="flex items-center justify-between bg-bgMain px-3 py-2 rounded-lg border border-borderDark/70">
-                    <span class="text-gray-200">${ev.text}</span>
-                    <span class="text-accentGreen font-bold">${ev.min}</span>
-                </div>
-            `).join('');
-
-            document.getElementById('lineupHomeName').textContent = `${match.homeTeam} 🆚 ${match.awayTeam}`;
-            document.getElementById('lineupPlayersList').innerHTML = (match.lineup || []).map(info => `
-                <div class="bg-black/30 px-3 py-2 rounded-lg border border-white/10 text-gray-200">
-                    ${info}
-                </div>
-            `).join('');
-        }
-
-        function renderMatches() {
-            const grid = document.getElementById('matchesGrid');
-            const filtered = matches.filter(m => {
-                const matchLeague = selectedLeague === 'all' || m.league === selectedLeague;
-                const matchStatus = selectedStatus === 'all' || m.status === selectedStatus;
-                const matchSearch = !searchQuery || 
-                    m.homeTeam.toLowerCase().includes(searchQuery) ||
-                    m.awayTeam.toLowerCase().includes(searchQuery) ||
-                    m.leagueName.toLowerCase().includes(searchQuery) ||
-                    m.channel.toLowerCase().includes(searchQuery);
-                return matchLeague && matchStatus && matchSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-bgCard border border-borderDark rounded-2xl p-10 text-center space-y-2">
-                        <i data-lucide="calendar-x" class="w-10 h-10 text-gray-500 mx-auto"></i>
-                        <p class="text-sm font-bold text-white">لا توجد مباريات مطابقة للفلتر الحالي</p>
-                        <p class="text-xs text-gray-400">جرب اختيار بطولة أخرى أو تاريخاً مختلفاً أو أضف رابط البث الخاص بك</p>
-                    </div>
-                `;
-                refreshIconsSafe();
-                return;
-            }
-
-            grid.innerHTML = filtered.map(m => {
-                const isSelected = m.id === selectedMatchId;
-                let statusBadge = '';
-                let centerScore = '';
-
-                if (m.status === 'live') {
-                    statusBadge = `<span class="inline-flex items-center gap-1.5 bg-liveRed/15 text-liveRed border border-liveRed/30 px-2.5 py-0.5 rounded-full text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-liveRed live-dot"></span> ${m.minute}</span>`;
-                    centerScore = `
-                        <div class="flex items-center gap-3">
-                            <span class="text-2xl font-black text-white">${m.homeScore}</span>
-                            <span class="text-xs text-liveRed font-bold">LIVE</span>
-                            <span class="text-2xl font-black text-white">${m.awayScore}</span>
-                        </div>
-                    `;
-                } else if (m.status === 'upcoming') {
-                    statusBadge = `<span class="inline-flex items-center gap-1 bg-amber-500/15 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[11px] font-bold"><i data-lucide="clock" class="w-3 h-3"></i> ${m.time}</span>`;
-                    centerScore = `
-                        <div class="bg-bgMain border border-borderDark px-3 py-1 rounded-xl text-xs font-extrabold text-accentGreen">
-                            ${m.time}
-                        </div>
-                    `;
-                } else {
-                    statusBadge = `<span class="inline-flex items-center gap-1 bg-gray-700/40 text-gray-400 border border-gray-600/50 px-2.5 py-0.5 rounded-full text-[11px] font-bold">انتهت</span>`;
-                    centerScore = `
-                        <div class="flex items-center gap-3 opacity-80">
-                            <span class="text-xl font-black text-gray-300">${m.homeScore}</span>
-                            <span class="text-xs text-gray-500 font-bold">-</span>
-                            <span class="text-xl font-black text-gray-300">${m.awayScore}</span>
-                        </div>
-                    `;
-                }
-
-                return `
-                    <div onclick="selectMatch('${m.id}')" 
-                        class="group bg-bgCard hover:bg-bgCardHover border ${isSelected ? 'border-accentGreen ring-1 ring-accentGreen/40' : 'border-borderDark'} rounded-2xl p-4 transition-all cursor-pointer flex flex-col justify-between gap-4 relative overflow-hidden">
-                        <div class="flex items-center justify-between text-xs border-b border-borderDark/70 pb-2.5">
-                            <span class="font-bold text-gray-300 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-accentGreen"></span>
-                                ${m.leagueName}
-                            </span>
-                            ${statusBadge}
-                        </div>
-
-                        <div class="grid grid-cols-3 items-center gap-2 py-1">
-                            <div class="flex flex-col items-center text-center gap-2">
-                                <img src="${m.homeLogo}" alt="${m.homeTeam}" loading="lazy" decoding="async" class="w-12 h-12 rounded-full object-contain bg-bgMain p-1.5 border border-borderDark" onerror="this.onerror=null;this.src='${TEAM_LOGO_FALLBACK}'">
-                                <span class="text-xs sm:text-sm font-bold text-white line-clamp-1">${m.homeTeam}</span>
-                            </div>
-
-                            <div class="flex flex-col items-center justify-center">
-                                ${centerScore}
-                            </div>
-
-                            <div class="flex flex-col items-center text-center gap-2">
-                                <img src="${m.awayLogo}" alt="${m.awayTeam}" loading="lazy" decoding="async" class="w-12 h-12 rounded-full object-contain bg-bgMain p-1.5 border border-borderDark" onerror="this.onerror=null;this.src='${TEAM_LOGO_FALLBACK}'">
-                                <span class="text-xs sm:text-sm font-bold text-white line-clamp-1">${m.awayTeam}</span>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between pt-2.5 border-t border-borderDark/70 text-[11px] text-gray-400">
-                            <div class="flex items-center gap-3 truncate">
-                                <span class="flex items-center gap-1 truncate"><i data-lucide="tv" class="w-3.5 h-3.5 text-accentGreen"></i> ${m.channel}</span>
-                                <span class="hidden sm:flex items-center gap-1 truncate"><i data-lucide="mic" class="w-3.5 h-3.5 text-gray-400"></i> ${m.commentator}</span>
-                            </div>
-                            <span class="inline-flex items-center gap-1 font-bold text-accentGreen group-hover:translate-x-[-2px] transition-transform shrink-0">
-                                <span>${isSelected ? 'قيد التشغيل' : 'شاهد الآن'}</span>
-                                <i data-lucide="play-circle" class="w-4 h-4"></i>
-                            </span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            refreshIconsSafe();
-        }
-
-        function setLeagueFilter(league) {
-            selectedLeague = league;
-            document.querySelectorAll('.league-tab-btn').forEach(btn => {
-                if (btn.dataset.league === league) {
-                    btn.className = "league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-bgMain transition-all cursor-pointer shadow-md";
-                } else {
-                    btn.className = "league-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-bgCard border border-borderDark text-gray-300 hover:border-accentGreen transition-all cursor-pointer";
-                }
-            });
-            renderMatches();
-        }
-
-        function setStatusFilter(status) {
-            selectedStatus = status;
-            document.querySelectorAll('.status-filter-btn').forEach(btn => {
-                if (btn.dataset.status === status) {
-                    btn.className = "status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-accentGreen text-white transition-all cursor-pointer";
-                } else {
-                    btn.className = "status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition-all cursor-pointer";
-                }
-            });
-            renderMatches();
-        }
-
-        function switchSideTab(tabName) {
-            ['stats', 'lineup', 'chat'].forEach(t => {
-                const btn = document.getElementById(`tabBtn-${t}`);
-                const content = document.getElementById(`sideContent-${t}`);
-                if (t === tabName) {
-                    btn.className = "side-tab-btn py-3.5 text-xs font-bold text-accentGreen border-b-2 border-accentGreen flex items-center justify-center gap-1.5 cursor-pointer";
-                    content.classList.remove('hidden');
-                } else {
-                    btn.className = "side-tab-btn py-3.5 text-xs font-bold text-gray-400 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer";
-                    content.classList.add('hidden');
-                }
-            });
-        }
-
-        function sendChatMessage(e) {
-            e.preventDefault();
-            const input = document.getElementById('chatInput');
-            const text = input.value.trim();
-            if (!text) return;
-
-            const container = document.getElementById('chatMessages');
-            const msgEl = document.createElement('div');
-            msgEl.className = "bg-accentGreen/10 p-2.5 rounded-xl border border-accentGreen/30";
-            msgEl.innerHTML = `<span class="font-bold text-accentGreen">أنت:</span> <span class="text-white">${escapeHtml(text)}</span>`;
-            container.appendChild(msgEl);
-            container.scrollTop = container.scrollHeight;
-            input.value = '';
-        }
-
-        function toggleCinemaMode() {
-            isCinemaMode = !isCinemaMode;
-            const wrapper = document.getElementById('mainWrapper');
-            const playerCol = document.getElementById('playerColumn');
-            const statsCol = document.getElementById('statsColumn');
-            const videoCont = document.getElementById('videoContainer');
-
-            if (isCinemaMode) {
-                wrapper.classList.add('cinema-mode-container');
-                playerCol.classList.replace('lg:col-span-8', 'lg:col-span-12');
-                statsCol.classList.replace('lg:col-span-4', 'lg:col-span-12');
-                videoCont.classList.add('cinema-mode-player');
-                updateZoomQualityBoost();
-                showToast('تم تفعيل وضع السينما مع تعزيز جودة العرض', 'success');
-            } else {
-                wrapper.classList.remove('cinema-mode-container');
-                playerCol.classList.replace('lg:col-span-12', 'lg:col-span-8');
-                statsCol.classList.replace('lg:col-span-12', 'lg:col-span-4');
-                videoCont.classList.remove('cinema-mode-player');
-                updateZoomQualityBoost();
-            }
-        }
-
-        function openRootCauseModal() {
-            const modal = document.getElementById('rootCauseModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            refreshIconsSafe();
-        }
-
-        function closeRootCauseModal() {
-            const modal = document.getElementById('rootCauseModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function openAddModal() {
-            const modal = document.getElementById('addChannelModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeAddModal() {
-            const modal = document.getElementById('addChannelModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function saveCustomMatch(e) {
-            e.preventDefault();
-            const title = document.getElementById('customTitle').value.trim();
-            const home = document.getElementById('customHome').value.trim() || title;
-            const away = document.getElementById('customAway').value.trim() || "بث مباشر";
-            const url = sanitizeStreamUrl(document.getElementById('customUrl').value.trim());
-            const commentator = document.getElementById('customCommentator').value.trim() || "بث مخصص";
-
-            const newMatch = {
-                id: 'custom-' + Date.now(),
-                league: 'custom',
-                leagueName: 'قنواتي المضافة',
-                status: 'live',
-                time: 'الآن',
-                minute: 'LIVE',
-                homeTeam: home,
-                awayTeam: away,
-                homeScore: 0,
-                awayScore: 0,
-                homeLogo: 'https://placehold.co/64x64/10B981/FFFFFF?text=TV',
-                awayLogo: 'https://placehold.co/64x64/1C2433/10B981?text=HD',
-                channel: title,
-                commentator: commentator,
-                viewers: '1,240',
-                servers: [{ name: "البث المضاف (مباشر)", url: url }],
-                stats: { possession: [50, 50], shots: [5, 5], shotsOnTarget: [2, 2], corners: [3, 3] },
-                events: [{ min: 'الآن', text: `تمت إضافة القناة: ${title}` }],
-                lineup: ['بث مباشر مخصص من المستخدم']
-            };
-
-            customMatches.unshift(newMatch);
-            localStorage.setItem('koora_custom_matches', JSON.stringify(customMatches));
-            matches = [newMatch, ...matches];
-
-            closeAddModal();
-            e.target.reset();
-            setLeagueFilter('custom');
-            selectMatch(newMatch.id);
-            showToast('تم حفظ القناة وتشغيل البث بنجاح!', 'success');
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            const bgClass = type === 'error' ? 'bg-liveRed text-white' : 'bg-bgCard border border-accentGreen text-white';
-            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
-            toast.innerHTML = `
-                <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-white' : 'bg-accentGreen'}"></span>
-                <span>${message}</span>
-            `;
-            container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
     </script>
 </body>
 </html>
